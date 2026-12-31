@@ -2,19 +2,24 @@
 
 /  {
 
-	qux@1 {
+	qux@0 {
 
 		phandle = <0x1>;
+	};
+	qux@1 {
+
+		phandle = <0x2>;
 	};
 	qux@3 {
 
 	};
 	quux@0 {
 
-		test-property = <0x1>;
+		test-property = <0x2>;
 	};
 	__symbols__ {
 
 		qux1 = "/qux@1";
+		qux0 = "/qux@0";
 	};
 };
