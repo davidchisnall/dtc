@@ -1,0 +1,11 @@
+/dts-v1/;
+
+/ {
+	pinctrl {
+		/omit-if-no-ref/ pcfg { };
+
+		/omit-if-no-ref/ grp: grp {
+			/omit-if-no-ref/ pin { };
+		};
+	};
+};
