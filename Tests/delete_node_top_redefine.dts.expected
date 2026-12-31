@@ -1,0 +1,20 @@
+/dts-v1/;
+
+/  {
+
+	foo {
+
+		baz {
+
+			new-prop;
+			phandle = <0x1>;
+		};
+	};
+	bar {
+
+	};
+	quux {
+
+		test-property = <0x1>;
+	};
+};
