@@ -1,0 +1,16 @@
+/dts-v1/;
+
+/  {
+
+	pinctrl {
+
+		grp {
+
+			phandle = <0x1>;
+		};
+	};
+	__symbols__ {
+
+		grp = "/pinctrl/grp";
+	};
+};

@@ -1616,27 +1616,14 @@ device_tree::garbage_collect_marked_nodes()
 
 	// Delete
 	root->visit([&](node &n, node *) {
-		bool gc_children = false;
-
-		for (auto &cn : n.child_nodes())
-		{
-				if (cn->omit_if_no_ref && !cn->used)
-				{
-					gc_children = true;
-					break;
-				}
-		}
-
-		if (gc_children)
-		{
-			children_deleted = true;
-			n.delete_children_if([](node_ptr &nx) {
-				return (nx->omit_if_no_ref && !nx->used);
-			});
-
-			return node::VISIT_CONTINUE;
-		}
-
+		n.delete_children_if([&](node_ptr &nx) {
+			if (nx->omit_if_no_ref && !nx->used)
+			{
+				children_deleted = true;
+				return true;
+			}
+			return false;
+		});
 		return node::VISIT_RECURSE;
 	}, nullptr);
 

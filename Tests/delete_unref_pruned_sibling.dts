@@ -1,0 +1,13 @@
+/dts-v1/;
+
+/ {
+	pinctrl {
+		/omit-if-no-ref/ pcfg: pcfg { };
+
+		grp {
+			/omit-if-no-ref/ pin: pin {
+				test-property = <&pcfg>;
+			};
+		};
+	};
+};
