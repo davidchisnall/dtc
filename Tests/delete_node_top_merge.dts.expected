@@ -1,0 +1,16 @@
+/dts-v1/;
+
+/  {
+
+	bar {
+
+		foo {
+
+			foo-prop;
+			baz {
+
+				baz-prop;
+			};
+		};
+	};
+};

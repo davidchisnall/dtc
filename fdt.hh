@@ -33,6 +33,7 @@
 #ifndef _FDT_HH_
 #define _FDT_HH_
 #include <algorithm>
+#include <deque>
 #include <unordered_map>
 #include <unordered_set>
 #include <memory>
@@ -784,9 +785,24 @@ class device_tree
 	 */
 	std::vector<property_value*> cross_references;
 	/**
-	 * Labels collected from top-level /delete-node/ directives.
+	 * A top-level /delete-node/ directive.
 	 */
-	std::vector<std::string> deletions;
+	struct deletion
+	{
+		/**
+		 * The label of the node to delete.
+		 */
+		std::string label;
+		/**
+		 * The number of root nodes parsed before the directive.
+		 */
+		size_t nroots;
+	};
+	/**
+	 * Top-level /delete-node/ directives that have not been applied yet, in
+	 * the order that they appeared.
+	 */
+	std::deque<deletion> deletions;
 	/**
 	 * The location of something requiring a fixup entry.
 	 */
@@ -889,6 +905,12 @@ class device_tree
 	 * Calls the recursive version of this method on every root node.
 	 */
 	void collect_names();
+	/**
+	 * Applies the top-level /delete-node/ directives that appeared before
+	 * roots[nroots], and collects names again if any were applied.  The
+	 * return value indicates whether any were applied.
+	 */
+	bool apply_deletions(size_t nroots);
 	/**
 	 * Resolves all cross references.  Any properties that refer to another
 	 * node must have their values replaced by either the node path or

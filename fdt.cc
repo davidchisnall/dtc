@@ -1309,9 +1309,42 @@ device_tree::collect_names()
 	node_names.clear();
 	node_paths.clear();
 	ordered_node_paths.clear();
+	node_name_parents.clear();
 	cross_references.clear();
 	fixups.clear();
 	collect_names_recursive(nullptr, root, p);
+}
+
+bool
+device_tree::apply_deletions(size_t nroots)
+{
+	auto last = std::find_if(deletions.begin(), deletions.end(), [&](const deletion &d) {
+		return d.nroots > nroots;
+	});
+	if (last == deletions.begin())
+	{
+		return false;
+	}
+	collect_names();
+	for (auto i=deletions.begin() ; i!=last ; ++i)
+	{
+		auto &ref = i->label;
+		auto parent = node_name_parents[ref];
+		auto node = node_names[ref];
+		if (!parent)
+		{
+			fprintf(stderr, "Top-level /delete-node/ directive refers to label %s, which is not found.\n", ref.c_str());
+		}
+		else
+		{
+			parent->delete_children_if([&](node_ptr &child) {
+				return child == node;
+			});
+		}
+	}
+	deletions.erase(deletions.begin(), last);
+	collect_names();
+	return true;
 }
 
 property_ptr
@@ -1674,7 +1707,7 @@ device_tree::parse_file(text_input_buffer &input,
 				}
 				else
 				{
-					deletions.push_back(std::move(ref));
+					deletions.push_back({std::move(ref), roots.size()});
 				}
 				expect(';', "Missing semicolon.");
 			}
@@ -2054,6 +2087,7 @@ device_tree::parse_dts(const string &fn, FILE *depfile)
 			}
 			for (auto i=++(roots.begin()), e=roots.end() ; i!=e ; ++i)
 			{
+				apply_deletions(i - roots.begin());
 				auto &node = *i;
 				string name = node->name;
 				if (name == string())
@@ -2094,19 +2128,12 @@ device_tree::parse_dts(const string &fn, FILE *depfile)
 			}
 		}
 	}
-	collect_names();
-	for (auto &ref : deletions)
+	// If there were no deletions to apply, then we need to collect names again
+	// before garbage collection and cross-reference resolution can work
+	// properly.
+	if (!apply_deletions(roots.size()))
 	{
-		auto parent = node_name_parents[ref];
-		auto node = node_names[ref];
-		if (!parent)
-		{
-			fprintf(stderr, "Top-level /delete-node/ directive refers to label %s, which is not found.\n", ref.c_str());
-		}
-		else
-		{
-			parent->delete_children_if([&](node_ptr &child) { return child == node; });
-		}
+		collect_names();
 	}
 	// Return value indicates whether we've dirtied the tree or not and need to
 	// recollect names

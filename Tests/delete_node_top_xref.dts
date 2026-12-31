@@ -1,0 +1,11 @@
+/dts-v1/;
+
+/ {
+	foo: foo { };
+
+	bar: bar {
+		test-property = <&foo>;
+	};
+};
+
+/delete-node/ &bar;
