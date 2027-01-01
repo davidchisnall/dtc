@@ -34,6 +34,7 @@
 #define _INPUT_BUFFER_HH_
 #include "util.hh"
 #include <assert.h>
+#include <functional>
 #include <stack>
 #include <string>
 #include <unordered_set>
@@ -513,7 +514,7 @@ class text_input_buffer
 		/**
 		 * The text buffer object that included `b`.
 		 */
-		text_input_buffer &buffer;
+		std::reference_wrapper<text_input_buffer> buffer;
 		/**
 		 * The underlying buffer that contains this location.
 		 */
@@ -533,11 +534,11 @@ class text_input_buffer
 		{
 			if (b)
 			{
-				buffer.print_message(kind, msg, *b, cursor);
+				buffer.get().print_message(kind, msg, *b, cursor);
 			}
 			else
 			{
-				buffer.print_message(kind, msg);
+				buffer.get().print_message(kind, msg);
 			}
 		}
 		public:

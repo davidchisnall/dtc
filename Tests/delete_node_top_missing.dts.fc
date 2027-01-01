@@ -1,0 +1,9 @@
+/dts-v1/;
+
+/ {
+	foo { };
+};
+
+/delete-node/ &missing;
+// CHECK: Warning at
+// CHECK: delete_node_top_missing.dts.fc:7:14: Top-level /delete-node/ directive refers to label missing, which is not found.

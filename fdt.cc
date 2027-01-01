@@ -1338,7 +1338,9 @@ device_tree::apply_deletions(size_t nroots)
 		auto node = node_names[ref];
 		if (!parent)
 		{
-			fprintf(stderr, "Top-level /delete-node/ directive refers to label %s, which is not found.\n", ref.c_str());
+			string msg = "Top-level /delete-node/ directive refers to label " +
+				ref + ", which is not found.";
+			i->loc.report_warning(msg.c_str());
 		}
 		else
 		{
@@ -1684,6 +1686,7 @@ device_tree::parse_file(text_input_buffer &input,
 			// Top-level /delete-node/ directives refer to references that must
 			// be deleted later.
 			input.next_token();
+			auto loc = input.location();
 			auto expect = [&](auto token, const char *msg)
 			{
 				if (!input.consume(token))
@@ -1704,7 +1707,7 @@ device_tree::parse_file(text_input_buffer &input,
 				}
 				else
 				{
-					deletions.push_back({std::move(ref), roots.size()});
+					deletions.push_back({std::move(ref), roots.size(), loc});
 				}
 				expect(';', "Missing semicolon.");
 			}
