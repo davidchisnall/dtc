@@ -526,20 +526,34 @@ class text_input_buffer
 			: buffer(buf),
 			  b(buf.input_stack.empty() ? nullptr : buf.input_stack.top()),
 			  cursor(b ? b->cursor : 0) {}
+		/**
+		 * Report a message of the given kind at this location.
+		 */
+		void report(const char *kind, const char *msg)
+		{
+			if (b)
+			{
+				buffer.print_message(kind, msg, *b, cursor);
+			}
+			else
+			{
+				buffer.print_message(kind, msg);
+			}
+		}
 		public:
 		/**
 		 * Report an error at this location.
 		 */
 		void report_error(const char *msg)
 		{
-			if (b)
-			{
-				buffer.parse_error(msg, *b, cursor);
-			}
-			else
-			{
-				buffer.parse_error(msg);
-			}
+			report("Error", msg);
+		}
+		/**
+		 * Report a warning at this location.
+		 */
+		void report_warning(const char *msg)
+		{
+			report("Warning", msg);
 		}
 	};
 	/**
@@ -562,11 +576,16 @@ class text_input_buffer
 	bool read_binary_file(const std::string &filename, byte_buffer &b);
 	private:
 	/**
-	 * Prints a message indicating the location of a parse error, given a
-	 * specified location.  This is used when input has already moved beyond
-	 * the location that caused the failure.
+	 * Prints a message of the given kind, such as "Error" or "Warning",
+	 * indicating the current location.
 	 */
-	void parse_error(const char *msg, input_buffer &b, int loc);
+	void print_message(const char *kind, const char *msg);
+	/**
+	 * Prints a message of the given kind, given a specified location.  This
+	 * is used when input has already moved beyond the location that the
+	 * message refers to.
+	 */
+	void print_message(const char *kind, const char *msg, input_buffer &b, int loc);
 };
 
 } // namespace dtc
