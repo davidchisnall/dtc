@@ -20,34 +20,41 @@ jobs:
             name: "Ubuntu Release",
             os: "ubuntu-latest",
             build-type: Release,
-            dependencies: "sudo apt install ninja-build"
+            dependencies: "sudo apt-get update && sudo apt-get install -y ninja-build llvm && sudo apt-get install -y llvm-$(llvm-config --version | cut -d. -f1)-tools",
+            filecheck: "$(llvm-config --bindir)/FileCheck"
           }
         - {
             name: "macOS Release",
             os: "macos-latest",
             build-type: Release,
-            dependencies: "rm -f /usr/local/bin/2to3 ; brew update && brew install cmake ninja"
+            dependencies: "rm -f /usr/local/bin/2to3 ; brew update && brew install cmake ninja llvm",
+            filecheck: "$(brew --prefix llvm)/bin/FileCheck"
           }
         - {
             name: "Ubuntu Debug",
             os: "ubuntu-latest",
             build-type: Debug,
-            dependencies: "sudo apt install ninja-build"
+            dependencies: "sudo apt-get update && sudo apt-get install -y ninja-build llvm && sudo apt-get install -y llvm-$(llvm-config --version | cut -d. -f1)-tools",
+            filecheck: "$(llvm-config --bindir)/FileCheck"
           }
         - {
             name: "macOS Debug",
             os: "macos-latest",
             build-type: Debug,
-            dependencies: "rm -f /usr/local/bin/2to3 ; brew update && brew install cmake ninja"
+            dependencies: "rm -f /usr/local/bin/2to3 ; brew update && brew install cmake ninja llvm",
+            filecheck: "$(brew --prefix llvm)/bin/FileCheck"
           }
     runs-on: ${{ matrix.config.os }}
     name: ${{ matrix.config.name }}
     steps:
     - uses: actions/checkout@v4
-    - name: Install ninja
+    - name: Install dependencies
       run: ${{ matrix.config.dependencies }}
     - name: Configure CMake
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{matrix.config.build-type}} -G Ninja
+      run: |
+        FILECHECK="${{ matrix.config.filecheck }}"
+        test -x "$FILECHECK"
+        cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{matrix.config.build-type}} -DFILECHECK="$FILECHECK" -G Ninja
     - name: Build
       working-directory: ${{github.workspace}}/build
       # Build your program with the given configuration
