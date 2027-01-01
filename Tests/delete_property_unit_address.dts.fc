@@ -1,0 +1,17 @@
+/dts-v1/;
+
+/ {
+	foo {
+		bar;
+
+		bar@1 { };
+	};
+};
+
+/ {
+	foo {
+		/delete-property/ bar@1;
+		// CHECK: Warning at
+		// CHECK: delete_property_unit_address.dts.fc:13:20: Property names cannot contain '@', so this deletes nothing.  Did you mean /delete-node/?
+	};
+};
