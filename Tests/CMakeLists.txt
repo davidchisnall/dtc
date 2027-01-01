@@ -8,7 +8,7 @@ foreach(TEST ${TESTS})
 	add_test(${TEST_NAME}_roundtrip "${CMAKE_CURRENT_SOURCE_DIR}/testviabin.sh" "${CMAKE_BINARY_DIR}/dtc" ${TEST})
 endforeach()
 
-find_program(FILECHECK names "FileCheck")
+find_program(FILECHECK NAMES "FileCheck")
 if(FILECHECK STREQUAL "FILECHECK-NOTFOUND")
 	message(WARNING "FileCheck not found, disabling FileCheck tests")
 	message(WARNING "Set FILECHECK to the path to FileCheck to enable them")
