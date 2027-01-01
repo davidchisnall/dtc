@@ -1095,18 +1095,24 @@ text_input_buffer::next_token()
 void
 text_input_buffer::parse_error(const char *msg)
 {
+	print_message("Error", msg);
+}
+void
+text_input_buffer::print_message(const char *kind, const char *msg)
+{
 	if (input_stack.empty())
 	{
-		fprintf(stderr, "Error: %s\n", msg);
+		fprintf(stderr, "%s: %s\n", kind, msg);
 		return;
 	}
 	input_buffer &b = *input_stack.top();
-	parse_error(msg, b, b.cursor);
+	print_message(kind, msg, b, b.cursor);
 }
 void
-text_input_buffer::parse_error(const char *msg,
-                               input_buffer &b,
-                               int loc)
+text_input_buffer::print_message(const char *kind,
+                                 const char *msg,
+                                 input_buffer &b,
+                                 int loc)
 {
 	int line_count = 1;
 	int line_start = 0;
@@ -1134,7 +1140,7 @@ text_input_buffer::parse_error(const char *msg,
 			break;
 		}
 	}
-	fprintf(stderr, "Error at %s:%d:%d: %s\n", b.filename().c_str(), line_count, loc - line_start, msg);
+	fprintf(stderr, "%s at %s:%d:%d: %s\n", kind, b.filename().c_str(), line_count, loc - line_start, msg);
 	fwrite(&b.buffer[line_start], line_end-line_start, 1, stderr);
 	putc('\n', stderr);
 	for (int i=0 ; i<(loc-line_start) ; ++i)
