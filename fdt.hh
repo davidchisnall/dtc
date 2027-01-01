@@ -797,6 +797,11 @@ class device_tree
 		 * The number of root nodes parsed before the directive.
 		 */
 		size_t nroots;
+		/**
+		 * The location of the reference, for reporting labels that aren't
+		 * found.
+		 */
+		text_input_buffer::source_location loc;
 	};
 	/**
 	 * Top-level /delete-node/ directives that have not been applied yet, in
