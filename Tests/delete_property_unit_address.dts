@@ -1,0 +1,15 @@
+/dts-v1/;
+
+/ {
+	foo {
+		bar;
+
+		bar@1 { };
+	};
+};
+
+/ {
+	foo {
+		/delete-property/ bar@1;
+	};
+};

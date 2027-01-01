@@ -896,7 +896,7 @@ node::node(text_input_buffer &input,
 		bool marked_omit_if_no_ref = false;
 		string child_name, child_address;
 		std::unordered_set<string> child_labels;
-		auto parse_delete = [&](const char *expected, bool at)
+		auto parse_delete = [&](const char *expected)
 		{
 			if (child_name == string())
 			{
@@ -905,7 +905,7 @@ node::node(text_input_buffer &input,
 				return;
 			}
 			input.next_token();
-			if (at && input.consume('@'))
+			if (input.consume('@'))
 			{
 				child_name += '@';
 				child_name += parse_name(input, is_property, "Expected unit address");
@@ -922,7 +922,7 @@ node::node(text_input_buffer &input,
 		{
 			input.next_token();
 			child_name = input.parse_node_name();
-			parse_delete("Expected node name", true);
+			parse_delete("Expected node name");
 			if (valid)
 			{
 				deleted_children.insert(child_name);
@@ -932,10 +932,15 @@ node::node(text_input_buffer &input,
 		if (input.consume("/delete-property/"))
 		{
 			input.next_token();
+			auto loc = input.location();
 			child_name = input.parse_property_name();
-			parse_delete("Expected property name", false);
+			parse_delete("Expected property name");
 			if (valid)
 			{
+				if (child_name.find('@') != string::npos)
+				{
+					loc.report_warning("Property names cannot contain '@', so this deletes nothing.  Did you mean /delete-node/?");
+				}
 				deleted_props.insert(child_name);
 			}
 			continue;
